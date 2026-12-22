@@ -6,9 +6,9 @@
        (mọi app cùng tên miền cuahangminhtri1-sono.github.io).
      • Mở trang: lấy bản mới trên mạng (chờ tối đa 4 giây) rồi mới lấy bản đã lưu ⇒ vừa tự lên bản mới,
        vừa mở được khi mất mạng.
-   Mỗi lần đưa bản mới: đổi số ở PHIENBAN (v1 → v2 → v3…) thì máy khách mới nạp sw mới.
+   Mỗi lần đưa bản mới: đổi số ở PHIENBAN (v1 → v2 → v3…) thì máy khách mới nạp sw mới. (SMR8 = v8)
    ================================================================== */
-const PHIENBAN  = "v1";
+const PHIENBAN  = "v8";   /* [SMT4] SMR8 */
 const SCOPE     = self.registration.scope;            // mỗi app 1 bộ kho đệm riêng
 const KHO_VO    = "vo-"    + PHIENBAN + "-" + SCOPE;  // trang app cùng tên miền
 const KHO_NGOAI = "ngoai-" + PHIENBAN + "-" + SCOPE;  // thư viện ngoài (đường dẫn đã gắn số phiên bản)
@@ -68,15 +68,19 @@ self.addEventListener("fetch", e => {
   if (req.mode === "navigate") {
     e.respondWith((async () => {
       const vo = await caches.open(KHO_VO);
-      try {
-        const res = await HET_GIO(fetch(req), 4000);
+      /* [SMT4] mạng chậm quá 4 giây thì mở bản đã lưu, nhưng bản mới vẫn tải tiếp và được lưu cho lần mở sau */
+      let luu = null;
+      const mang = fetch(req).then(res => {
         if (res && res.ok) {
-          vo.put(req, res.clone());
           const goc = url.pathname === new URL("./", self.location).pathname ||
                       url.pathname === new URL("./index.html", self.location).pathname;
-          if (goc) vo.put("./index.html", res.clone());
+          luu = Promise.all([vo.put(req, res.clone()), goc ? vo.put("./index.html", res.clone()) : null]).catch(() => {});
         }
         return res;
+      });
+      try { e.waitUntil(mang.then(() => luu, () => null)); } catch (x) {}
+      try {
+        return await HET_GIO(mang, 4000);
       } catch (err) {
         return (await vo.match(req)) || (await vo.match("./index.html")) ||
                (await vo.match("./"))  || new Response(
