@@ -6,9 +6,9 @@
        (mọi app cùng tên miền cuahangminhtri1-sono.github.io).
      • Mở trang: lấy bản mới trên mạng (chờ tối đa 4 giây) rồi mới lấy bản đã lưu ⇒ vừa tự lên bản mới,
        vừa mở được khi mất mạng.
-   Mỗi lần đưa bản mới: đổi số ở PHIENBAN (v1 → v2 → v3…) thì máy khách mới nạp sw mới. (SMR12 = v12)
+   Mỗi lần đưa bản mới: đổi số ở PHIENBAN (v1 → v2 → v3…) thì máy khách mới nạp sw mới. (SMR13 = v13)
    ================================================================== */
-const PHIENBAN  = "v12";   /* [SMT8] SMR12 */
+const PHIENBAN  = "v13";   /* [SMT9] SMR13 */
 const SCOPE     = self.registration.scope;            // mỗi app 1 bộ kho đệm riêng
 const KHO_VO    = "vo-"    + PHIENBAN + "-" + SCOPE;  // trang app cùng tên miền
 const KHO_NGOAI = "ngoai-" + PHIENBAN + "-" + SCOPE;  // thư viện ngoài (đường dẫn đã gắn số phiên bản)
